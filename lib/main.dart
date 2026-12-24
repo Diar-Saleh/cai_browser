@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:disable_web_context_menu/disable_web_context_menu.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 
 
 void main() {
@@ -140,8 +141,13 @@ class Conversation extends StatelessWidget {
     }
     return Align(
       alignment: Alignment.centerLeft,
-      child: DisableWebContextMenu(
-
+      child: MouseRegion(
+        onEnter: (_) {
+          if (kIsWeb) BrowserContextMenu.disableContextMenu();
+        },
+        onExit: (_) {
+          if (kIsWeb) BrowserContextMenu.enableContextMenu();
+        },
         child: GestureDetector(
           onLongPress: () => onLongPress.call(chatNum),
           onSecondaryTap: () => onSecondaryTap.call(chatNum),
@@ -304,6 +310,10 @@ class _MyHomePageState extends State<MyHomePage> {
   void _changeName(int i) {
     final TextEditingController controller = TextEditingController();
     controller.text = chats[i].name;
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -324,6 +334,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     saveChats();
                   },
                   controller: controller,
+                  autofocus: true,
                   decoration: const InputDecoration(hintText: 'Enter Chat Name'),
                 ),
               ],
