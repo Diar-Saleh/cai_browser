@@ -222,9 +222,9 @@ class _ChatPage extends StatelessWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
 
-  FilePickerResult? pickedFile;
+  PlatformFile? pickedFile;
 
-  late final List<dynamic> data;
+  List<dynamic> data = [];
 
   var _rebuildVersion = 0;
 
@@ -255,9 +255,9 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<List<Conversation>> findChats() async {
     List<Conversation> tempChat = [];
-    final file = pickedFile?.files[0];
+    final file = pickedFile;
     if(file == null) return [];
-    data = jsonDecode(await file.xFile.readAsString());
+    data = jsonDecode(utf8.decode(await file.readAsBytes()));
     int i = 0;
     for (final item in data) {
       if (-1 == findInChats(item['chat_id'], tempChat)) {
@@ -361,14 +361,12 @@ class _MyHomePageState extends State<MyHomePage> {
                 Text("Select a JSON file"),
                 const SizedBox(height: 16),
                 if(pickedFile != null)
-                  Text("Selected: ${pickedFile?.names[0]}", style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text("Selected: ${pickedFile!.name}", style: const TextStyle(fontWeight: FontWeight.bold)),
                 ElevatedButton(
                   onPressed: () async {
-                    final result = await FilePicker.platform.pickFiles(
+                    final result = await FilePicker.pickFile(
                       type: FileType.custom,
                       allowedExtensions: ['json'],
-                      allowMultiple: false,
-                      withData: true, // loads file bytes into memory — required on web
                     );
 
                     if (result != null) {
