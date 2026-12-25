@@ -52,37 +52,52 @@ class MessageBubble extends StatelessWidget {
   const MessageBubble({
     super.key,
     required this.text,
+    required this.time,
   });
 
   final String text;
+  final String time;
 
   @override
   Widget build(BuildContext context) {
+    final timestamp = DateTime.parse(time);
     return Align(
       alignment:Alignment.centerLeft,
       child: DisableWebContextMenu(
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * 0.75,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.grey.shade300,
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(18),
-              topRight: const Radius.circular(18),
-              bottomLeft: Radius.circular(4),
-              bottomRight: Radius.circular(18),
+        child: Row(
+          children: [Container(
+            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(18),
+                topRight: const Radius.circular(18),
+                bottomLeft: Radius.circular(4),
+                bottomRight: Radius.circular(18),
+              ),
+            ),
+            child: Text(
+              text,
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+              ),
             ),
           ),
-          child: Text(
-            text,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 16,
-            ),
-          ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Column(
+                children: [
+                  Text('${timestamp.toLocal().year}-${timestamp.toLocal().month}-${timestamp.toLocal().day}'),
+                  Text('${timestamp.toLocal().hour}:${timestamp.toLocal().minute}')
+                ],
+              ),
+            )
+          ]
         ),
       ),
     );
@@ -296,7 +311,7 @@ class _MyHomePageState extends State<MyHomePage> {
     chatMessages.sort((a, b) => data[a]['create_time'].compareTo(data[b]['create_time']));
     List<MessageBubble> messageBubbles = [];
     for(final item in chatMessages){
-      messageBubbles.add(MessageBubble(text: data[item]['raw_content']));
+      messageBubbles.add(MessageBubble(text: data[item]['raw_content'] , time: data[item]['create_time']));
     }
     i = findInChats(chatID, chats);
     Navigator.push(
